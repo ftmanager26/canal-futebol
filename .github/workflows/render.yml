@@ -1,0 +1,50 @@
+name: Render vídeo
+
+on:
+  workflow_dispatch:
+    inputs:
+      composicao:
+        description: "ID da composição a renderizar"
+        required: false
+        default: "VideoJogo"
+  push:
+    paths:
+      - "src/**"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar navegador headless do Remotion
+        run: npx remotion browser ensure
+
+      - name: Renderizar vídeo
+        env:
+          # Passado por variável de ambiente (e não direto no script)
+          # para evitar injeção de comando via o input.
+          COMPOSICAO: ${{ github.event.inputs.composicao || 'VideoJogo' }}
+        run: npx remotion render src/index.ts "$COMPOSICAO" out/video.mp4
+
+      - name: Publicar vídeo
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/video.mp4
+          if-no-files-found: error
+          retention-days: 14
