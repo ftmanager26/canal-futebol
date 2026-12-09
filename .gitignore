@@ -2,3 +2,7 @@ node_modules
 out
 build
 .DS_Store
+
+# Repositório do jogo (checkout no workflow) e dados gerados a partir dele
+jogo/
+public/jogo/

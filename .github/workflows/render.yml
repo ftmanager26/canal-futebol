@@ -22,6 +22,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout do repositório do jogo (somente leitura)
+        uses: actions/checkout@v4
+        with:
+          repository: ftmanager26/formula-team-manager
+          token: ${{ secrets.GAME_REPO_TOKEN }}
+          path: jogo
+          persist-credentials: false
+
       - name: Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,6 +38,9 @@ jobs:
 
       - name: Instalar dependências
         run: npm ci
+
+      - name: Ler dados do jogo
+        run: npm run jogo:ler
 
       - name: Instalar navegador headless do Remotion
         run: npx remotion browser ensure
